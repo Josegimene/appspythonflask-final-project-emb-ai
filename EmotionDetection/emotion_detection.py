@@ -14,17 +14,15 @@ def emotion_detector(text_to_analyze):
     }
     input_json = {"raw_document": {"text": text_to_analyze}}
     response = requests.post(url, json=input_json, headers=headers, timeout=30)
+    keys = ['anger', 'disgust', 'fear', 'joy', 'sadness']
+
+    if response.status_code == 400:
+        return dict.fromkeys(keys + ['dominant_emotion'])
 
     formatted_response = json.loads(response.text)
     emotions = formatted_response['emotionPredictions'][0]['emotion']
 
-    result = {
-        'anger': emotions['anger'],
-        'disgust': emotions['disgust'],
-        'fear': emotions['fear'],
-        'joy': emotions['joy'],
-        'sadness': emotions['sadness']
-    }
+    result = {key: emotions[key] for key in keys}
     result['dominant_emotion'] = max(result, key=result.get)
 
     return result
